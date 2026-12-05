@@ -200,8 +200,9 @@ body.race #vyro-dock,body:has(.pg) #vyro-dock,body:has(#sel) #vyro-dock{display:
 #rot .ph{font-size:64px;animation:rotph 1.8s ease-in-out infinite}#rot small{font-size:15px;opacity:.8;font-family:system-ui,sans-serif}
 @keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 body.pt #rot{display:flex}
+#rotb{font-family:inherit;font-size:22px;color:#fff;background:linear-gradient(#35d65a,#1a9a3a);border:3px solid #fff;border-radius:16px;padding:12px 26px;box-shadow:0 5px 0 #0d5a22}
 </style></head><body>
-<div id="rot"><div class="ph">📱</div>Tourne ton téléphone<small>Le jeu se joue en mode paysage (horizontal).<br>Active la rotation automatique si besoin.</small></div>
+<div id="rot"><div class="ph">📱</div>Mode horizontal requis<button id="rotb" onclick="window.rotGo&&rotGo()">▶ Passer en horizontal</button><small>Si l'écran ne tourne pas : active la rotation automatique<br>de ton téléphone, puis tiens-le à l'horizontale.</small></div>
 <div id="app"><div id="load"><div id="lt">Chargement des modèles…</div></div>
 <div id="hud"><div class="h" id="pos"></div><div class="h" id="lap"></div><div class="h" id="sp"></div><div class="h" id="tm"></div><div class="h" id="cn"></div><div class="h" id="it"></div><div class="h" id="rk"></div><div class="h" id="bn"></div><div class="h" id="cm"></div><div id="emj">😀</div><div id="emp"><button data-e="😂">😂</button><button data-e="😎">😎</button><button data-e="😡">😡</button><button data-e="👍">👍</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button><button data-e="😱">😱</button><button data-e="🤔">🤔</button><button data-e="🏁">🏁</button><button data-e="💨">💨</button><button data-e="🍌">🍌</button><button data-e="❤️">❤️</button></div><div id="rvm"></div><div id="emt"></div>
 <canvas id="mm" width="150" height="150"></canvas><div class="h" id="msg"></div></div>
@@ -228,13 +229,13 @@ const R=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'h
 const S=new THREE.Scene();S.background=new THREE.Color(0x4aa8ff);S.fog=new THREE.Fog(0x9fd2ff,500,3500);
 const cam=new THREE.PerspectiveCamera(65,1,.5,9000);
 let LW=innerWidth,LH=innerHeight;
-function rs(){const iw=innerWidth,ih=innerHeight,rot=ih>iw,W=rot?ih:iw,H=rot?iw:ih;LW=W;LH=H;
- $('app').style.cssText='position:fixed;overflow:hidden;width:'+W+'px;height:'+H+'px;--u:'+(Math.min(W,H)/100)+'px;'+(rot?'left:'+iw+'px;top:0;transform-origin:0 0;transform:rotate(90deg);':'left:0;top:0;');
- document.body.classList.toggle('rotd',rot);document.body.classList.remove('pt');R.setSize(Math.max(W,1),Math.max(H,1));cam.aspect=W/H;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+function rs(){const iw=innerWidth,ih=innerHeight,rot=ih>iw,W=iw,H=ih;LW=W;LH=H;
+ $('app').style.cssText='position:fixed;left:0;top:0;overflow:hidden;width:'+iw+'px;height:'+ih+'px;--u:'+(Math.min(iw,ih)/100)+'px;';
+ document.body.classList.toggle('pt',rot);R.setSize(Math.max(W,1),Math.max(H,1));cam.aspect=W/H;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
 let orLk=0,orN=0;
 function lockLand(){try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').then(()=>{orLk=1}).catch(()=>{})}catch(e){}}
 function goFull(){try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=f.call(d);if(pr&&pr.then)pr.then(lockLand).catch(()=>{});else lockLand()}else lockLand()}catch(e){}}
-lockLand();
+window.rotGo=()=>{orN=0;goFull()};lockLand();
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(orLk||orN>24)return;orN++;goFull()},{passive:true}));
 addEventListener('orientationchange',()=>setTimeout(rs,250));document.addEventListener('fullscreenchange',()=>setTimeout(rs,300));
 addEventListener('pointerdown',()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
